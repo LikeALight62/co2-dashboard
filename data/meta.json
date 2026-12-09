@@ -1,0 +1,397 @@
+{
+ "erstellt": "2026-12-09 21:11",
+ "regeln": {
+  "co2Min": 250,
+  "co2Max": 10000,
+  "hampelFenster": 11,
+  "hampelFaktor": 6,
+  "hampelMinPpm": 250
+ },
+ "standardZeit": 1670407200000,
+ "sensoren": [
+  {
+   "id": "ESP01c186",
+   "von": 1628166496000,
+   "bis": 1700753172000,
+   "messwerte": 115179,
+   "rohwerte": 115181,
+   "unmoeglich": 0,
+   "ausreisser": 2,
+   "luecken": 30,
+   "intervallSek": 310,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP01c2db",
+   "von": 1628171583000,
+   "bis": 1703023746000,
+   "messwerte": 61397,
+   "rohwerte": 61397,
+   "unmoeglich": 0,
+   "ausreisser": 0,
+   "luecken": 26,
+   "intervallSek": 356,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP0202db",
+   "von": 1624616848000,
+   "bis": 1703023730000,
+   "messwerte": 107815,
+   "rohwerte": 108001,
+   "unmoeglich": 2,
+   "ausreisser": 184,
+   "luecken": 35,
+   "intervallSek": 319,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP020abf",
+   "von": 1606410132000,
+   "bis": 1689683765000,
+   "messwerte": 21913,
+   "rohwerte": 22037,
+   "unmoeglich": 120,
+   "ausreisser": 4,
+   "luecken": 85,
+   "intervallSek": 338,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP024f86",
+   "von": 1623771246000,
+   "bis": 1633545992000,
+   "messwerte": 12769,
+   "rohwerte": 12769,
+   "unmoeglich": 0,
+   "ausreisser": 0,
+   "luecken": 15,
+   "intervallSek": 325,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP1413c0",
+   "von": 1628171243000,
+   "bis": 1700753281000,
+   "messwerte": 100278,
+   "rohwerte": 100278,
+   "unmoeglich": 0,
+   "ausreisser": 0,
+   "luecken": 32,
+   "intervallSek": 358,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP1419e0",
+   "von": 1625914968000,
+   "bis": 1703022819000,
+   "messwerte": 43842,
+   "rohwerte": 44081,
+   "unmoeglich": 3,
+   "ausreisser": 236,
+   "luecken": 677,
+   "intervallSek": 316,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP14ac44",
+   "von": 1624884466000,
+   "bis": 1650446262000,
+   "messwerte": 130296,
+   "rohwerte": 130758,
+   "unmoeglich": 444,
+   "ausreisser": 18,
+   "luecken": 38,
+   "intervallSek": 62,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP14afa1",
+   "von": 1607014602000,
+   "bis": 1703023662000,
+   "messwerte": 105473,
+   "rohwerte": 105491,
+   "unmoeglich": 0,
+   "ausreisser": 18,
+   "luecken": 37,
+   "intervallSek": 325,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP14afcb",
+   "von": 1624619850000,
+   "bis": 1702713830000,
+   "messwerte": 70799,
+   "rohwerte": 70888,
+   "unmoeglich": 0,
+   "ausreisser": 89,
+   "luecken": 55,
+   "intervallSek": 308,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP14b429",
+   "von": 1624617660000,
+   "bis": 1698158990000,
+   "messwerte": 77431,
+   "rohwerte": 77440,
+   "unmoeglich": 0,
+   "ausreisser": 9,
+   "luecken": 56,
+   "intervallSek": 327,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP14b466",
+   "von": 1624554289000,
+   "bis": 1702974098000,
+   "messwerte": 56783,
+   "rohwerte": 56916,
+   "unmoeglich": 0,
+   "ausreisser": 133,
+   "luecken": 81,
+   "intervallSek": 320,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP1a5c94",
+   "von": 1623850990000,
+   "bis": 1648405787000,
+   "messwerte": 2036,
+   "rohwerte": 2055,
+   "unmoeglich": 0,
+   "ausreisser": 19,
+   "luecken": 54,
+   "intervallSek": 73,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP3cfef1",
+   "von": 1607511096000,
+   "bis": 1702373126000,
+   "messwerte": 90531,
+   "rohwerte": 90745,
+   "unmoeglich": 0,
+   "ausreisser": 214,
+   "luecken": 58,
+   "intervallSek": 356,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP3d035f",
+   "von": 1607368751000,
+   "bis": 1635626757000,
+   "messwerte": 2274,
+   "rohwerte": 2508,
+   "unmoeglich": 227,
+   "ausreisser": 7,
+   "luecken": 13,
+   "intervallSek": 301,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP3d03da",
+   "von": 1606082972000,
+   "bis": 1636312839000,
+   "messwerte": 562,
+   "rohwerte": 570,
+   "unmoeglich": 0,
+   "ausreisser": 8,
+   "luecken": 6,
+   "intervallSek": 65,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP58c917",
+   "von": 1607425160000,
+   "bis": 1703023774000,
+   "messwerte": 83402,
+   "rohwerte": 83414,
+   "unmoeglich": 0,
+   "ausreisser": 12,
+   "luecken": 33,
+   "intervallSek": 317,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP5e8715",
+   "von": 1606426669000,
+   "bis": 1648086077000,
+   "messwerte": 24929,
+   "rohwerte": 24944,
+   "unmoeglich": 1,
+   "ausreisser": 14,
+   "luecken": 69,
+   "intervallSek": 67,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP63b2ad",
+   "von": 1608421382000,
+   "bis": 1608856504000,
+   "messwerte": 3936,
+   "rohwerte": 3937,
+   "unmoeglich": 0,
+   "ausreisser": 1,
+   "luecken": 3,
+   "intervallSek": 61,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP6cd57b",
+   "von": 1636642493000,
+   "bis": 1641809664000,
+   "messwerte": 17902,
+   "rohwerte": 17902,
+   "unmoeglich": 0,
+   "ausreisser": 0,
+   "luecken": 1,
+   "intervallSek": 61,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP6d5b85",
+   "von": 1636642934000,
+   "bis": 1641810069000,
+   "messwerte": 19124,
+   "rohwerte": 19127,
+   "unmoeglich": 0,
+   "ausreisser": 3,
+   "luecken": 13,
+   "intervallSek": 64,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP6d691f",
+   "von": 1636642148000,
+   "bis": 1702033953000,
+   "messwerte": 457421,
+   "rohwerte": 457449,
+   "unmoeglich": 10,
+   "ausreisser": 18,
+   "luecken": 18,
+   "intervallSek": 67,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP6d7fd4",
+   "von": 1636643087000,
+   "bis": 1703023931000,
+   "messwerte": 307669,
+   "rohwerte": 307685,
+   "unmoeglich": 1,
+   "ausreisser": 15,
+   "luecken": 20,
+   "intervallSek": 63,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  },
+  {
+   "id": "ESP6d8905",
+   "von": 1636642983000,
+   "bis": 1636644311000,
+   "messwerte": 21,
+   "rohwerte": 21,
+   "unmoeglich": 0,
+   "ausreisser": 0,
+   "luecken": 0,
+   "intervallSek": 66,
+   "misst": [
+    "CO2",
+    "Temperatur",
+    "Luftfeuchte"
+   ]
+  }
+ ]
+}

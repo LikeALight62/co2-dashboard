@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CO2-Ampeln HfT Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="kopf">
+  <div class="titel">
+    <div class="ampel-logo" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div>
+      <h1>CO2-Ampeln HfT</h1>
+      <p class="untertitel">Dashboard zur Raumluftqualität · Projektarbeit 3</p>
+    </div>
+  </div>
+  <p id="alarm" class="alarm-chip" role="status" hidden title="Ampeln, die eine volle Stunde lang keinen Messwert geschickt haben"><span class="alarm-punkt" aria-hidden="true"></span><span id="alarmText"></span></p>
+  <ul class="legende" aria-label="Legende">
+    <li><span class="punkt gruen"></span>Grün · unter 1000 ppm</li>
+    <li><span class="punkt gelb"></span>Gelb · 1000–2000 ppm</li>
+    <li><span class="punkt rot"></span>Rot · über 2000 ppm</li>
+    <li><span class="punkt grau"></span>Grau · keine Daten</li>
+  </ul>
+  <button type="button" id="ubaKnopf" class="info-knopf" aria-expanded="false" aria-controls="ubaInfo">Grenzwerte (UBA)</button>
+</header>
+
+<section id="ubaInfo" class="uba-info" hidden>
+  <div>
+    <h3>Woher kommen die Farben?</h3>
+    <p>Die Grenzen sind die Leitwerte des Umweltbundesamts für CO2 in der Innenraumluft (Ad-hoc-Arbeitsgruppe Innenraumrichtwerte, 2008).</p>
+  </div>
+  <table>
+    <tr><th>CO2</th><th>Bewertung UBA</th><th>Farbe</th></tr>
+    <tr><td>unter 1000 ppm</td><td>hygienisch unbedenklich</td><td>Grün</td></tr>
+    <tr><td>1000 bis 2000 ppm</td><td>hygienisch auffällig, lüften</td><td>Gelb</td></tr>
+    <tr><td>über 2000 ppm</td><td>hygienisch inakzeptabel, sofort lüften</td><td>Rot</td></tr>
+  </table>
+  <div>
+    <h3>Rechenweg</h3>
+    <p>Kacheln, Karte und Empfehlung: Mittelwert aller gültigen Messwerte einer Stunde. Verlauf: Mittelwert je Viertelstunde. Gültig heißt: zwischen 250 und 10.000 ppm und kein statistischer Ausreißer. Bei zwei Sensoren in einem Raum zählt der höhere Wert.</p>
+  </div>
+</section>
+
+<section class="stand" aria-label="Zeitpunkt">
+  <p class="label">Stand</p>
+  <p id="zeitText" class="zeit-text">–</p>
+  <div class="zeitregler" aria-label="Zeitregler">
+    <label>Tag <input type="date" id="datum"></label>
+    <label>Uhrzeit <input type="range" id="stunde" min="0" max="23" step="1"></label>
+    <span id="stundeText" class="stunde-text"></span>
+    <button type="button" id="zurueck">Zurück zum Start</button>
+  </div>
+  <p id="standHinweis" class="stand-hinweis"></p>
+</section>
+
+<main class="seite">
+  <div class="reihe oben">
+    <section class="panel karte-panel" aria-label="Karte">
+      <div class="panel-kopf">
+        <h2>Wo hängen die Ampeln?</h2>
+        <div class="schalter" role="group" aria-label="Ansicht">
+          <button type="button" id="ansicht2d" class="aktiv">2D</button>
+          <button type="button" id="ansicht3d">3D</button>
+        </div>
+        <div class="schalter" id="etagen" role="group" aria-label="Etage"></div>
+      </div>
+      <p id="planHinweis" class="panel-hinweis"></p>
+      <div id="karte" class="karte"></div>
+    </section>
+
+    <div class="spalte">
+      <section class="panel" aria-label="Empfehlung">
+        <h2>Beste Luft zum Stand</h2>
+        <p id="empfehlungText" class="panel-hinweis"></p>
+        <ol id="empfehlung" class="empfehlung"></ol>
+        <p id="meiden" class="meiden"></p>
+      </section>
+
+      <section class="panel" aria-label="Ausgewählter Sensor">
+        <p class="label">Ausgewählt</p>
+        <h2 id="sensorName">–</h2>
+        <p id="sensorOrt" class="panel-hinweis"></p>
+        <div id="sensorStatus" class="status-gross"></div>
+        <dl id="sensorDaten" class="sensor-daten"></dl>
+        <div id="nachbarn" class="nachbarn"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="reihe unten">
+    <section class="liste" aria-label="Alle Ampeln">
+      <div class="liste-kopf"><h2 id="listeTitel">Ampeln</h2></div>
+      <p id="listeInfo" class="liste-info"></p>
+      <div id="kacheln" class="kacheln"></div>
+    </section>
+
+    <section class="panel verlauf-panel" aria-label="Verlauf">
+      <div class="panel-kopf">
+        <h2>CO2-Verlauf</h2>
+        <span id="badge" class="badge" title="Physikalisch unmögliche Werte und statistische Ausreißer, die nicht in die Mittelwerte eingehen. Die Rohdaten bleiben unverändert erhalten."></span>
+      </div>
+      <div class="steuerung">
+        <div class="schalter" id="zeitraeume" role="group" aria-label="Zeitraum">
+          <button type="button" data-z="b1">08–11 Uhr</button>
+          <button type="button" data-z="b2">11–14 Uhr</button>
+          <button type="button" data-z="b3">14–17 Uhr</button>
+          <button type="button" data-z="tag">Tag</button>
+          <button type="button" data-z="woche" class="aktiv">Woche</button>
+        </div>
+        <div class="schalter" id="lueckenModus" role="group" aria-label="Lücken">
+          <button type="button" data-m="gestrichelt" class="aktiv" title="Fehlende Messungen als gestrichelte Linie">Lücken gestrichelt</button>
+          <button type="button" data-m="interpoliert" title="Kurze Lücken bis 2 Std. mit dem Mittel der 5 nächsten Werte schätzen">Lücken geschätzt</button>
+        </div>
+        <label class="vergleich-wahl">Vergleichen mit
+          <select id="vergleich"><option value="">keinem Raum</option></select>
+        </label>
+      </div>
+      <p id="zeitraumText" class="panel-hinweis"></p>
+      <table id="kennzahlen" class="kennzahlen"></table>
+      <div id="verlauf" class="chart" role="img" aria-label="CO2-Verlauf der ausgewählten Ampel"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="fuss"><p id="fussText"></p></footer>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
