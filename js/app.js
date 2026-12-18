@@ -5,6 +5,7 @@
  *   daten.js   Daten laden, Zustand, Status und Alarm
  *   karte.js   2D/3D-Karte mit MapLibre
  *   verlauf.js CO2-Verlauf mit ECharts, Lücken, Vergleich, Kennzahlen
+ *   heatmap.js Wochenmuster: CO2 nach Wochentag und Uhrzeit
  */
 import {
   state, STUNDE, TAG, stufe, status, raumStatus, stundenwert, temperatur, feuchte, verworfenImBereich,
@@ -13,11 +14,13 @@ import {
 } from './daten.js';
 import { initKarte, aktualisiereKarte, setze3D, zeigeRaum } from './karte.js';
 import { initVerlauf, zeichne, setzeStand, zeigeBereich, sichtbar, statistik } from './verlauf.js';
+import { initHeatmap, berechne, zeichneHeatmap, zusammenfassung, raumZeitraum, letzteStunde, legende } from './heatmap.js';
 
 const $ = (id) => document.getElementById(id);
 let ladeNr = 0;
 let programmZoom = false;
 let verlaufBereit = false;
+const hm = { metrik: 'mittel', vorgabe: 'gesamt', von: null, bis: null };
 
 /* ---------- Zeitraum für Verlauf und Kennzahlen ---------- */
 function zeitraumGrenzen(art, t) {
@@ -61,6 +64,7 @@ const isoTag = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-$
 
 function setzeZeit(ms) {
   const alterTag = state.t == null ? null : tagBeginn(state.t);
+  const altesJahr = state.t == null ? null : new Date(state.t).getUTCFullYear();
   state.t = Math.min(Math.max(stundenBeginn(ms), state.start), state.ende);
   const stunde = new Date(state.t).getUTCHours();
   $('datum').value = isoTag(state.t);
@@ -72,6 +76,7 @@ function setzeZeit(ms) {
   renderEmpfehlung();
   renderSensor();
   aktualisiereKarte();
+  if (hm.vorgabe === 'jahr' && new Date(state.t).getUTCFullYear() !== altesJahr) renderHeatmap();
   if (!verlaufBereit) return;
   setzeStand(state.t);
   const [a, b] = sichtbar();
@@ -219,6 +224,77 @@ function renderKennzahlen([von, bis]) {
   $('badge').textContent = `${fmtZahl(aus)} ${aus === 1 ? 'Ausreißer' : 'Ausreißer'} bereinigt`;
 }
 
+/* ---------- Wochenmuster (Heatmap) ---------- */
+// alle Sensoren im Raum der Ampel (bei zwei Sensoren zählt je Stunde der höhere Wert)
+const raumSensoren = (id) => state.ort.get(id) ? state.raeume.get(state.ort.get(id).raum).sensoren : [id];
+const raumTitel = (id) => { const o = state.ort.get(id); return o ? state.raeume.get(o.raum).name : id; };
+
+function heatmapZeitraum(ids) {
+  if (hm.vorgabe === 'gesamt') {
+    const [a, b] = raumZeitraum(ids);
+    return [tagBeginn(a), tagBeginn(b) + TAG];
+  }
+  if (hm.vorgabe === 'jahr') {
+    const j = new Date(state.t).getUTCFullYear();
+    return [Date.UTC(j, 0, 1), Date.UTC(j + 1, 0, 1)];
+  }
+  return [hm.von, hm.bis];
+}
+
+function renderHeatmap() {
+  if (!state.auswahl) return;
+  const ids = raumSensoren(state.auswahl);
+  const vgl = state.vergleich ? raumSensoren(state.vergleich) : null;
+  const gleicherRaum = vgl && vgl.every((id) => ids.includes(id));
+  const differenzMoeglich = vgl && !gleicherRaum;
+  if (hm.metrik === 'differenz' && !differenzMoeglich) hm.metrik = 'mittel';
+  const knopf = $('hmMetrik').querySelector('[data-m="differenz"]');
+  knopf.disabled = !differenzMoeglich;
+  knopf.title = differenzMoeglich ? `Unterschied zu ${raumTitel(state.vergleich)}` : 'Erst einen Vergleichsraum in einem anderen Raum beim Verlauf wählen';
+  knoepfe('hmMetrik', 'm', hm.metrik);
+  knoepfe('hmVorgabe', 'p', hm.vorgabe);
+
+  const [von, bis] = heatmapZeitraum(ids);
+  hm.von = von; hm.bis = bis;
+  $('hmVon').value = isoTag(von);
+  $('hmBis').value = isoTag(bis - TAG);
+  const erg = berechne(ids, differenzMoeglich ? vgl : null, von, bis);
+  zeichneHeatmap(erg, hm.metrik);
+
+  $('hmRaum').textContent = raumTitel(state.auswahl) + (ids.length > 1 ? ' (2 Sensoren)' : '') +
+    (hm.metrik === 'differenz' ? ` gegen ${raumTitel(state.vergleich)}` : '');
+  const g = erg.gesamt;
+  $('hmText').textContent = g.moeglich
+    ? `Ausgewertet: ${fmtDatum(erg.von, false)} bis ${fmtDatum(erg.bis - STUNDE, false)}, ${fmtZahl(g.n)} von ${fmtZahl(g.moeglich)} Stunden mit Messwert (${Math.round((g.n / g.moeglich) * 100)} %). Jedes Feld fasst alle Stunden dieses Wochentags und dieser Uhrzeit zusammen.`
+    : 'In diesem Zeitraum hat der Raum keine Messwerte. Bitte einen anderen Zeitraum wählen.';
+
+  const leg = legende(hm.metrik);
+  $('hmLegTitel').textContent = leg.titel;
+  $('hmLegende').innerHTML = leg.stufen.map((st) => `<li><span class="hm-feld" style="background:${st.farbe}"></span>${esc(st.text)}</li>`).join('');
+  $('hmLegHinweis').textContent = leg.hinweis;
+
+  const z = g.n ? zusammenfassung(erg) : null;
+  $('hmAuswertung').innerHTML = z
+    ? (hm.metrik === 'differenz'
+      ? `<div><b>Unterschied im Mittel</b>${z.differenz ? `${z.differenz.mittel > 0 ? '+' : ''}${fmtZahl(Math.round(z.differenz.mittel))} ppm gegenüber ${esc(raumTitel(state.vergleich))}, aus ${fmtZahl(z.differenz.n)} gemeinsamen Stunden` : 'Die beiden Räume haben im Zeitraum keine gemeinsamen Messstunden.'}</div>`
+      : '') +
+      `<div><b>Höchster Durchschnitt</b>${esc(z.spitze)}</div>` +
+      (z.haeufig ? `<div><b>Am häufigsten auffällig</b>${esc(z.haeufig)}</div>` : '') +
+      `<div><b>Mo bis Fr, 8 bis 18 Uhr</b>${esc(z.vorlesung)}</div>` +
+      `<div><b>Übrige Zeit</b>${esc(z.rest)}</div>`
+    : '';
+}
+
+// Klick auf ein Feld: jüngsten passenden Tag im Verlauf zeigen
+function beiHeatmapKlick(w, h) {
+  const t = letzteStunde(raumSensoren(state.auswahl), w, h);
+  if (t == null) return;
+  state.zeitraum = 'tag';
+  setzeZeit(t);
+  if (verlaufBereit) wendeZeitraumAn();
+  document.querySelector('.verlauf-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /* ---------- Auswahl ---------- */
 function waehle(id) {
   if (!state.sensoren.has(id)) return;
@@ -233,6 +309,7 @@ function waehle(id) {
   const o = state.ort.get(id);
   if (o) zeigeRaum(o.raum);
   renderVerlauf();
+  renderHeatmap();
 }
 
 function vergleicheMit(id) {
@@ -240,6 +317,7 @@ function vergleicheMit(id) {
   $('vergleich').value = state.vergleich || '';
   renderListe();
   renderVerlauf();
+  renderHeatmap();
 }
 
 function renderVergleichsListe() {
@@ -315,6 +393,33 @@ function verbinde() {
     aktualisiereKarte();
   });
 
+  $('hmMetrik').addEventListener('click', (e) => {
+    const k = e.target.closest('button');
+    if (!k || k.disabled) return;
+    hm.metrik = k.dataset.m;
+    renderHeatmap();
+  });
+  $('hmVorgabe').addEventListener('click', (e) => {
+    const k = e.target.closest('button');
+    if (!k) return;
+    hm.vorgabe = k.dataset.p;
+    renderHeatmap();
+  });
+  const ausEingabe = () => {
+    const a = $('hmVon').value, b = $('hmBis').value;
+    if (!a || !b) return;
+    const [j1, m1, d1] = a.split('-').map(Number);
+    const [j2, m2, d2] = b.split('-').map(Number);
+    const von = Date.UTC(j1, m1 - 1, d1), bis = Date.UTC(j2, m2 - 1, d2) + TAG;
+    if (bis <= von) return;
+    Object.assign(hm, { vorgabe: 'eigen', von, bis });
+    renderHeatmap();
+  };
+  $('hmVon').addEventListener('change', ausEingabe);
+  $('hmBis').addEventListener('change', ausEingabe);
+  $('hmVon').min = $('hmBis').min = isoTag(state.start);
+  $('hmVon').max = $('hmBis').max = isoTag(state.ende);
+
   $('ubaKnopf').addEventListener('click', () => {
     const offen = $('ubaInfo').hidden;
     $('ubaInfo').hidden = !offen;
@@ -344,6 +449,7 @@ async function start() {
 
   verbinde();
   initVerlauf($('verlauf'), beiZoom);
+  initHeatmap($('heatmap'), beiHeatmapKlick);
   state.t = null;
   state.auswahl = interessantesterSensor(state.standard);
   setzeZeit(state.standard);

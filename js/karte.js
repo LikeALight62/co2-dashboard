@@ -158,7 +158,8 @@ function beschriftung(e2) {
 
 export function setze3D(an, animiert = true) {
   state.ansicht3d = an;
-  if (!karte) return;
+  // Karte noch nicht fertig geladen: Die Ansicht wird nach dem Laden übernommen (siehe ebenen)
+  if (!karte || !karte.getLayer('geb-2d')) return;
   const zwei = ['geb-2d', 'geb-2d-linie', 'raum-2d', 'raum-2d-linie', 'raum-auswahl', 'sensor-2d'];
   const drei = ['schale-3d', 'raum-3d', 'raum-3d-blass'];
   zwei.forEach((id) => karte.setLayoutProperty(id, 'visibility', an ? 'none' : 'visible'));
