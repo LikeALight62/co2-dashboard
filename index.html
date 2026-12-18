@@ -124,6 +124,44 @@
       <div id="verlauf" class="chart" role="img" aria-label="CO2-Verlauf der ausgewählten Ampel"></div>
     </section>
   </div>
+
+  <section class="panel heatmap-panel" aria-label="Wochenmuster">
+    <div class="panel-kopf">
+      <h2>Wochenmuster <span id="hmRaum" class="hm-raum"></span></h2>
+    </div>
+    <div class="steuerung">
+      <div class="schalter" id="hmMetrik" role="group" aria-label="Kennzahl">
+        <button type="button" data-m="mittel" class="aktiv">Durchschnitt</button>
+        <button type="button" data-m="anteil">Stunden ab 1000 ppm</button>
+        <button type="button" data-m="abdeckung">Datenabdeckung</button>
+        <button type="button" data-m="differenz" title="Erst einen Vergleichsraum beim Verlauf wählen">Unterschied zum Vergleich</button>
+      </div>
+      <div class="hm-zeitraum">
+        <label>von <input type="date" id="hmVon"></label>
+        <label>bis <input type="date" id="hmBis"></label>
+        <div class="schalter" id="hmVorgabe" role="group" aria-label="Zeitraum der Heatmap">
+          <button type="button" data-p="gesamt" class="aktiv">Ganzer Messzeitraum</button>
+          <button type="button" data-p="jahr">Jahr des Stands</button>
+        </div>
+      </div>
+    </div>
+    <p id="hmText" class="panel-hinweis"></p>
+    <div class="hm-inhalt">
+      <div id="heatmap" class="hm-chart" role="img" aria-label="Heatmap des CO2-Werts nach Wochentag und Uhrzeit"></div>
+      <aside class="hm-seite">
+        <p class="label" id="hmLegTitel"></p>
+        <ul id="hmLegende" class="hm-legende"></ul>
+        <ul class="hm-legende hm-sonder">
+          <li><span class="hm-feld" style="background:#D9DEDB;background-image:repeating-linear-gradient(-45deg,rgba(19,32,43,.18) 0 2px,transparent 2px 6px)"></span>weniger als 4 Stunden</li>
+          <li><span class="hm-feld" style="background:#fff;background-image:radial-gradient(rgba(19,32,43,.3) 0.8px,transparent 1px);background-size:4px 4px"></span>keine Messwerte</li>
+          <li><span class="hm-feld hm-rand"></span>die drei auffälligsten Felder</li>
+        </ul>
+        <p id="hmLegHinweis" class="hm-klein"></p>
+      </aside>
+    </div>
+    <div id="hmAuswertung" class="hm-auswertung"></div>
+    <p class="hm-klein">Grundlage sind die Stundenmittel der bereinigten Messwerte. Geschätzte Werte aus dem Lückenmodus gehen nicht ein. Bei zwei Sensoren in einem Raum zählt je Stunde der höhere Wert. Die Raumzuordnung ist ein Beispiel; die Daten zeigen frühere Messungen (2020 bis 2023), keine aktuelle Lage.</p>
+  </section>
 </main>
 
 <footer class="fuss"><p id="fussText"></p></footer>
