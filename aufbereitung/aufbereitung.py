@@ -20,7 +20,7 @@ Regeln der Bereinigung (Stufe 1 bis 3, jeder verworfene Wert wird gezählt)
   2. Physikalische Grenzen: CO2 unter 250 ppm oder über 10.000 ppm ist unmöglich bzw. ein
      Sensorfehler (Außenluft hat ca. 420 ppm; Werte wie -25536 sind Übertragungsfehler).
   3. Statistische Ausreißer (Hampel-Filter): Ein Wert, der stark vom gleitenden Median seiner
-     11 Nachbarn (ca. 55 Minuten) abweicht, gilt als Ausreißer: Abweichung > 6 x MAD
+     11 Nachbarn (je nach Messintervall ca. 11 bis 55 Minuten) abweicht, gilt als Ausreißer: Abweichung > 6 x MAD
      (robuste Streuung) und gleichzeitig > 250 ppm. Echte Anstiege, wenn ein Raum sich füllt,
      verlaufen über mehrere Messungen und werden dadurch nicht erfasst, einzelne Spitzen schon.
   Ausreißer fließen nicht in die Mittelwerte ein. Wie viele es pro Stunde waren, steht in
@@ -30,7 +30,9 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from numpy.lib.stride_tricks import sliding_window_view
 
 CO2_MIN, CO2_MAX = 250, 10_000
 HAMPEL_FENSTER = 11       # Anzahl Messwerte im gleitenden Fenster (zentriert)
@@ -59,10 +61,19 @@ def lade_csv(pfad: Path) -> pd.DataFrame:
 
 def hampel(werte: pd.Series) -> pd.Series:
     """True für statistische Ausreißer (Hampel-Filter mit gleitendem Median)."""
-    median = werte.rolling(HAMPEL_FENSTER, center=True, min_periods=5).median()
-    abweichung = (werte - median).abs()
-    mad = abweichung.rolling(HAMPEL_FENSTER, center=True, min_periods=5).median() * 1.4826
-    return (abweichung > HAMPEL_FAKTOR * mad) & (abweichung > HAMPEL_MIN_PPM)
+    if len(werte) < 5:   # zu wenige Nachbarn für einen Vergleich
+        return pd.Series(False, index=werte.index)
+    rand = HAMPEL_FENSTER // 2
+    x = werte.to_numpy(dtype=float)
+    # je Messwert eine Zeile mit den Werten seines Fensters, am Rand der Reihe mit NaN aufgefüllt
+    fenster = sliding_window_view(np.pad(x, rand, constant_values=np.nan), HAMPEL_FENSTER)
+    median = np.nanmedian(fenster, axis=1)
+    # Streuung im Fenster um den Median DIESES Fensters. Nimmt man stattdessen für jeden Nachbarn
+    # dessen eigenen Median, wird die Streuung bei einem gleichmäßigen Anstieg fast 0 und echte
+    # Höchstwerte gelten fälschlich als Ausreißer.
+    mad = np.nanmedian(np.abs(fenster - median[:, None]), axis=1) * 1.4826
+    abweichung = np.abs(x - median)
+    return pd.Series((abweichung > HAMPEL_FAKTOR * mad) & (abweichung > HAMPEL_MIN_PPM), index=werte.index)
 
 
 def ms(ts: pd.Timestamp) -> int:

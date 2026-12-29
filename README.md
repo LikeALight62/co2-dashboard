@@ -59,7 +59,7 @@ Die Rohdaten werden nur gelesen, nie verändert. Bereinigt wird in drei Stufen:
 
 1. **Zeit:** Serverzeit statt Sensorzeit (die Sensorzeit steht oft auf 1970).
 2. **Physikalisch unmöglich:** CO2 unter 250 oder über 10.000 ppm (Ergebnis: 808 Werte).
-3. **Statistische Ausreißer (Hampel-Filter):** Abweichung vom gleitenden Median der 11 Nachbarwerte größer als 6-mal die robuste Streuung (MAD) und größer als 250 ppm (Ergebnis: 1.004 Werte, 0,05 %).
+3. **Statistische Ausreißer (Hampel-Filter):** Abweichung vom Median im gleitenden Fenster aus 11 Messwerten größer als 6-mal die robuste Streuung in diesem Fenster (MAD mal 1,4826) und größer als 250 ppm (Ergebnis: 194 Werte, 0,01 %). Gleichmäßige Anstiege, wenn sich ein Raum füllt, bleiben erhalten.
 
 Verworfene Werte fließen nicht in die Mittelwerte ein; ihre Anzahl je Stunde wird mitgespeichert und im Dashboard für jeden Zeitraum angezeigt.
 
