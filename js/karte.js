@@ -36,7 +36,8 @@ export function initKarte(el, onKlick) {
     attributionControl: { compact: true },
   });
   karte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-  return new Promise((fertig) => karte.on('load', () => { ebenen(); fertig(); }));
+  // 'style.load' statt 'load': 'load' wartet auf die Hintergrundkacheln und bleibt ohne Internet aus
+  return new Promise((fertig) => karte.once('style.load', () => { ebenen(); fertig(); }));
 }
 
 function ebenen() {
@@ -77,7 +78,7 @@ function ebenen() {
   for (const ebene of ['raum-2d', 'raum-3d', 'raum-3d-blass', 'sensor-2d']) {
     karte.on('click', ebene, (e) => {
       const f = e.features[0].properties;
-      beiKlick(f.sensor || JSON.parse(f.sensorenListe)[0]);
+      beiKlick(f.sensor);
     });
     karte.on('mouseenter', ebene, () => { karte.getCanvas().style.cursor = 'pointer'; });
     karte.on('mouseleave', ebene, () => { karte.getCanvas().style.cursor = ''; });
@@ -115,7 +116,7 @@ export function aktualisiereKarte() {
     if (!state.ansicht3d && r.etage !== e2) continue;
     raeume.push(polygon(r.umriss, {
       raum: r.id, klasse: st.klasse, gewaehlt: r.id === gewaehlterRaum, blass: state.ansicht3d && !sichtbar3d,
-      unten: r.etage * h + 0.4, oben: r.etage * h + h - 0.7, sensorenListe: JSON.stringify(r.sensoren),
+      unten: r.etage * h + 0.4, oben: r.etage * h + h - 0.7, sensor: st.sensor || r.sensoren[0],
     }));
   }
   karte.getSource('raeume').setData({ type: 'FeatureCollection', features: raeume });

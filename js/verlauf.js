@@ -61,7 +61,7 @@ export function initVerlauf(el, onZoom) {
       splitLine: { show: false },
     },
     yAxis: {
-      type: 'value', min: 300, max: (v) => Math.max(2500, Math.ceil(v.max / 500) * 500),
+      type: 'value', min: 200, max: (v) => Math.max(2500, Math.ceil(v.max / 500) * 500),
       name: 'ppm', nameTextStyle: { color: FARBE.text, align: 'right' },
       axisLabel: { color: FARBE.text, formatter: (v) => fmtZahl(v) },
       splitLine: { lineStyle: { color: FARBE.papier2 } },
