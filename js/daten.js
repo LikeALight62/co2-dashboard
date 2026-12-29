@@ -121,24 +121,30 @@ export function status(id, t) {
     const st = stufe(wert);
     return { klasse: st.klasse, wort: st.wort, wert, text: st.bewertung, aktiv: true };
   }
-  if (istSprungStunde(t)) return { klasse: 'leer', wort: 'keine Daten', text: 'Stunde fällt wegen der Zeitumstellung aus' };
   const i = stundenIndex(t);
   const j = i > 0 ? state.letzter.get(id)[Math.min(i, state.letzter.get(id).length) - 1] : -1;
   if (j < 0) return { klasse: 'leer', wort: 'noch keine Daten', text: 'Die Ampel hat zu diesem Zeitpunkt noch nicht gemessen' };
+  const letzterWert = state.ueb.start + j * state.ueb.schritt;
+  if (istSprungStunde(t)) {
+    return { klasse: 'leer', wort: 'keine Daten', umstellung: true, letzterWert, text: 'Stunde fällt wegen der Zeitumstellung aus' };
+  }
   // Alarm: In der ganzen Stunde kam kein Messwert, die Ampel hat aber vorher schon gesendet
   return {
     klasse: 'leer', wort: 'keine Daten', alarm: true, seit: dauerText(i - j),
-    letzterWert: state.ueb.start + j * state.ueb.schritt, text: 'seit über 60 Minuten kein Messwert',
+    letzterWert, text: 'seit über 60 Minuten kein Messwert',
   };
 }
 
 // Raum: Bei mehreren Sensoren zählt der höchste aktuelle Wert (vorsichtige Einstufung)
 export function raumStatus(raumId, t) {
   const raum = state.raeume.get(raumId);
-  const werte = raum.sensoren.map((id) => stundenwert(id, t)).filter((v) => v != null);
-  if (!werte.length) return { klasse: 'leer', wert: null };
-  const wert = Math.max(...werte);
-  return { klasse: stufe(wert).klasse, wert };
+  let sensor = null, wert = null;   // sensor: die Ampel, von der der höchste Wert stammt
+  for (const id of raum.sensoren) {
+    const v = stundenwert(id, t);
+    if (v != null && (wert == null || v > wert)) { sensor = id; wert = v; }
+  }
+  if (wert == null) return { klasse: 'leer', wert: null, sensor: null };
+  return { klasse: stufe(wert).klasse, wert, sensor };
 }
 
 // Wie viele Werte wurden im Zeitraum [von, bis) bereinigt (physikalisch unmöglich oder Ausreißer)?

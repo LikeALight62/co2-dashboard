@@ -138,13 +138,13 @@ function renderEmpfehlung() {
     return `<li><span class="e-platz">${platz}.</span>
       <span class="e-name">${esc(x.r.name)}<span class="e-ort">${esc(x.r.art)}, ${esc(g.name)}, ${etagenName(x.r.etage)}</span></span>
       <span class="e-wert"><span class="punkt ${x.st.klasse}"></span> ${fmtZahl(x.st.wert)} ppm</span>
-      <span><button type="button" data-zeigen="${esc(x.r.sensoren[0])}">Anzeigen</button>
-      <button type="button" data-vergleich="${esc(x.r.sensoren[0])}">Vergleichen</button></span></li>`;
+      <span><button type="button" data-zeigen="${esc(x.st.sensor)}">Anzeigen</button>
+      <button type="button" data-vergleich="${esc(x.st.sensor)}">Vergleichen</button></span></li>`;
   };
   $('empfehlung').innerHTML = aktiv.slice(0, 3).map((x, i) => eintrag(x, i + 1)).join('');
   const schlecht = aktiv.length > 3 ? aktiv.at(-1) : null;
   $('meiden').innerHTML = schlecht
-    ? `Meiden: <b>${esc(schlecht.r.name)}</b> mit ${fmtZahl(schlecht.st.wert)} ppm (${stufe(schlecht.st.wert).wort}). <button type="button" data-zeigen="${esc(schlecht.r.sensoren[0])}">Anzeigen</button>`
+    ? `Meiden: <b>${esc(schlecht.r.name)}</b> mit ${fmtZahl(schlecht.st.wert)} ppm (${stufe(schlecht.st.wert).wort}). <button type="button" data-zeigen="${esc(schlecht.st.sensor)}">Anzeigen</button>`
     : '';
 }
 
@@ -168,13 +168,13 @@ function renderSensor() {
     <span class="sg-text"><b>${esc(st.alarm ? 'Keine Daten' : st.wort)}</b>${esc(zeile)}</span>`;
 
   const temp = temperatur(id, state.t), hum = feuchte(id, state.t);
-  const signal = st.aktiv ? 'in dieser Stunde' : st.alarm ? `${fmtDatum(st.letzterWert)}, ${zw(new Date(st.letzterWert).getUTCHours())} Uhr` : 'noch keins';
+  const signal = st.aktiv ? 'in dieser Stunde' : st.letzterWert != null ? `${fmtDatum(st.letzterWert)}, ${zw(new Date(st.letzterWert).getUTCHours())} Uhr` : 'noch keins';
   const zeilen = [
     ['Sensor', id + (o && o.raum.sensoren.length > 1 ? `, ${o.position}` : '')],
     ['Misst', s.misst.join(', ')],
     ['Temperatur', temp != null ? `${fmtZahl(temp)} °C` : 'keine Daten'],
     ['Luftfeuchte', hum != null ? `${fmtZahl(hum)} %` : 'keine Daten'],
-    ['Status', st.aktiv ? 'aktiv' : st.alarm ? `ausgefallen, keine Daten seit ${st.seit}` : 'noch nicht in Betrieb'],
+    ['Status', st.aktiv ? 'aktiv' : st.alarm ? `ausgefallen, keine Daten seit ${st.seit}` : st.umstellung ? 'Stunde entfällt (Zeitumstellung)' : 'noch nicht in Betrieb'],
     ['Letztes Signal', signal],
     ['Messintervall', `ca. ${Math.max(1, Math.round(s.intervallSek / 60))} Min.`],
     ['Messzeitraum', `${fmtDatum(s.von, false)} bis ${fmtDatum(s.bis, false)}`],
